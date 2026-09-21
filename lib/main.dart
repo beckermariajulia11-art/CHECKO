@@ -1,77 +1,73 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(const TaskFlowApp());
+  runApp(const CheckoApp());
 }
 
-class TaskFlowApp extends StatelessWidget {
-  const TaskFlowApp({super.key});
+class CheckoApp extends StatelessWidget {
+  const CheckoApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'TaskFlow',
+      title: 'CHECKO',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.deepPurple,
+          seedColor: Colors.blue,
         ),
         useMaterial3: true,
       ),
-      home: const HomePage(),
+      home: const CheckoHomePage(),
     );
   }
 }
 
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+class CheckoHomePage extends StatefulWidget {
+  const CheckoHomePage({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<CheckoHomePage> createState() => _CheckoHomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
-  final TextEditingController controller = TextEditingController();
+class _CheckoHomePageState extends State<CheckoHomePage> {
+  final TextEditingController tarefaController = TextEditingController();
 
   final List<String> tarefas = [];
-
-  final List<bool> concluidas = [];
+  final List<bool> tarefasConcluidas = [];
 
   void adicionarTarefa() {
-    if (controller.text.trim().isEmpty) {
+    if (tarefaController.text.trim().isEmpty) {
       return;
     }
 
     setState(() {
-      tarefas.add(controller.text.trim());
-      concluidas.add(false);
+      tarefas.add(tarefaController.text.trim());
+      tarefasConcluidas.add(false);
     });
 
-    controller.clear();
+    tarefaController.clear();
   }
 
-  void removerTarefa(int index) {
+  void concluirTarefa(int index) {
+    setState(() {
+      tarefasConcluidas[index] = !tarefasConcluidas[index];
+    });
+  }
+
+  void excluirTarefa(int index) {
     setState(() {
       tarefas.removeAt(index);
-      concluidas.removeAt(index);
-    });
-  }
-
-  void alterarStatus(int index) {
-    setState(() {
-      concluidas[index] = !concluidas[index];
+      tarefasConcluidas.removeAt(index);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    int quantidadeConcluidas =
-        concluidas.where((tarefa) => tarefa == true).length;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'TaskFlow',
+          'CHECKO',
           style: TextStyle(
             fontWeight: FontWeight.bold,
           ),
@@ -81,11 +77,8 @@ class _HomePageState extends State<HomePage> {
 
       body: Padding(
         padding: const EdgeInsets.all(20),
-
         child: Column(
           children: [
-
-            // Título
             const Align(
               alignment: Alignment.centerLeft,
               child: Text(
@@ -99,11 +92,10 @@ class _HomePageState extends State<HomePage> {
 
             const SizedBox(height: 8),
 
-            // Contador
             Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                '$quantidadeConcluidas de ${tarefas.length} concluídas',
+                '${tarefas.length} tarefa(s)',
                 style: TextStyle(
                   color: Colors.grey.shade600,
                   fontSize: 16,
@@ -113,29 +105,21 @@ class _HomePageState extends State<HomePage> {
 
             const SizedBox(height: 20),
 
-            // Campo de texto
             Row(
               children: [
-
                 Expanded(
                   child: TextField(
-                    controller: controller,
-                    decoration: InputDecoration(
-                      hintText: 'Digite uma nova tarefa...',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                    controller: tarefaController,
+                    decoration: const InputDecoration(
+                      hintText: 'Digite uma tarefa...',
+                      border: OutlineInputBorder(),
                     ),
-
-                    onSubmitted: (_) {
-                      adicionarTarefa();
-                    },
+                    onSubmitted: (_) => adicionarTarefa(),
                   ),
                 ),
 
                 const SizedBox(width: 10),
 
-                // Botão adicionar
                 FloatingActionButton(
                   onPressed: adicionarTarefa,
                   child: const Icon(Icons.add),
@@ -145,80 +129,43 @@ class _HomePageState extends State<HomePage> {
 
             const SizedBox(height: 20),
 
-            // Lista
             Expanded(
               child: tarefas.isEmpty
                   ? const Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.task_alt,
-                            size: 80,
-                            color: Colors.grey,
-                          ),
-
-                          SizedBox(height: 15),
-
-                          Text(
-                            'Nenhuma tarefa ainda!',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-
-                          SizedBox(height: 5),
-
-                          Text(
-                            'Adicione uma tarefa acima.',
-                            style: TextStyle(
-                              color: Colors.grey,
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        'Nenhuma tarefa cadastrada.',
+                        style: TextStyle(
+                          fontSize: 18,
+                          color: Colors.grey,
+                        ),
                       ),
                     )
-
                   : ListView.builder(
                       itemCount: tarefas.length,
-
                       itemBuilder: (context, index) {
                         return Card(
-                          margin: const EdgeInsets.only(
-                            bottom: 10,
-                          ),
-
                           child: ListTile(
                             leading: Checkbox(
-                              value: concluidas[index],
-
+                              value: tarefasConcluidas[index],
                               onChanged: (_) {
-                                alterarStatus(index);
+                                concluirTarefa(index);
                               },
                             ),
 
                             title: Text(
                               tarefas[index],
-
                               style: TextStyle(
-                                decoration: concluidas[index]
-                                    ? TextDecoration.lineThrough
-                                    : TextDecoration.none,
-
-                                color: concluidas[index]
-                                    ? Colors.grey
-                                    : null,
+                                decoration:
+                                    tarefasConcluidas[index]
+                                        ? TextDecoration.lineThrough
+                                        : TextDecoration.none,
                               ),
                             ),
 
                             trailing: IconButton(
-                              icon: const Icon(
-                                Icons.delete_outline,
-                              ),
-
+                              icon: const Icon(Icons.delete),
                               onPressed: () {
-                                removerTarefa(index);
+                                excluirTarefa(index);
                               },
                             ),
                           ),
