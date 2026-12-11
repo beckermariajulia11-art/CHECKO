@@ -1,11 +1,11 @@
 {
-    "name": "atividade",
-    "short_name": "atividade",
+    "name": "Checko",
+    "short_name": "Checko",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#EBF7F0",
+    "theme_color": "#369F5A",
+    "description": "Organize suas tarefas e acompanhe seu progresso.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
